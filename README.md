@@ -2,7 +2,7 @@
 
 English | [简体中文](./README.zh-CN.md)
 
-A [DBX](https://github.com/t8y2/dbx) plugin for **Huawei LocalCSE (Apache ServiceComb ServiceCenter v4 & Kie v1)**. It provides a Nacos-style sandboxed workbench UI, a zero-external-dependency Go sidecar backend, and full **DBX MCP Server (`dbx_localcse__*`)** integration.
+A [DBX](https://github.com/t8y2/dbx) plugin for **Huawei LocalCSE (Apache ServiceComb ServiceCenter v4 & Kie v1)**. It provides a Nacos-style sandboxed workbench UI, a lightweight Rust sidecar backend, and full **DBX MCP Server (`dbx_localcse__*`)** integration.
 
 ## Features
 
@@ -38,13 +38,13 @@ Declares `mcp` contribution with `external_tools: true` and `ai_tools: true`. On
 | `dbx_localcse__rollback_config` | `configs` | `write` | Rollback a config item to a historical `revision` |
 | `dbx_localcse__delete_config` | `configs` | `full` | Permanently delete a Kie configuration item |
 
-> If a DBX connection is marked **Read-only**, the Go sidecar blocks all write operations across both the Workbench UI and MCP calls.
+> If a DBX connection is marked **Read-only**, the Rust sidecar blocks all write operations across both the Workbench UI and MCP calls.
 
 ## Development & Packaging
 
 ```bash
-# Run Go unit & protocol tests
-cd backend && go test -v ./...
+# Run Rust unit & protocol tests
+cd backend && cargo test
 
 # Local browser dev host (without launching DBX)
 npx @dbx-app/plugin-cli dev --path . --port 5190

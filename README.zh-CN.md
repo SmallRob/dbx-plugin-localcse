@@ -2,7 +2,7 @@
 
 [English](./README.md) | 简体中文
 
-面向 [DBX](https://github.com/t8y2/dbx) 的华为 **LocalCSE（ServiceComb ServiceCenter v4 + Kie v1 配置中心）** 插件。提供类似 Nacos 的可视化沙箱工作台与零外部依赖 Go Sidecar 后端，并完整接入 **DBX MCP Server（`dbx_localcse__*`）**。
+面向 [DBX](https://github.com/t8y2/dbx) 的华为 **LocalCSE（ServiceComb ServiceCenter v4 + Kie v1 配置中心）** 插件。提供类似 Nacos 的可视化沙箱工作台与轻量级 Rust Sidecar 后端，并完整接入 **DBX MCP Server（`dbx_localcse__*`）**。
 
 ## 核心能力
 
@@ -38,13 +38,13 @@
 | `dbx_localcse__rollback_config` | `configs` | `write` | 回滚配置项到指定历史 `revision` |
 | `dbx_localcse__delete_config` | `configs` | `full` | 永久删除 Kie 配置项 |
 
-> 若 DBX 连接勾选了「只读（Read-only）」，Go Sidecar 会在工作台与 MCP 双端统一拦截所有写操作。
+> 若 DBX 连接勾选了「只读（Read-only）」，Rust Sidecar 会在工作台与 MCP 双端统一拦截所有写操作。
 
 ## 本地开发与打包
 
 ```bash
-# 运行 Go 单元与协议测试
-cd backend && go test -v ./...
+# 运行 Rust 单元与协议测试
+cd backend && cargo test
 
 # 独立浏览器调试（无需启动 DBX）
 npx @dbx-app/plugin-cli dev --path . --port 5190

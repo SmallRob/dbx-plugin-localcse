@@ -1,7 +1,7 @@
 schema_version = 1
 
 [backend]
-language = "go"
+language = "rust"
 directory = "backend"
 binary = "dbx-plugin-localcse"
 
