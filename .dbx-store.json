@@ -7,7 +7,7 @@
   "source": "https://github.com/forthedreamhy/dbx-plugin-localcse",
   "homepage": "https://github.com/forthedreamhy/dbx-plugin-localcse",
   "license": "MIT",
-  "releaseNotes": "Initial release with microservices/instances management, Kie config editor (YAML syntax highlight, indent guides, pre-save diff, history timeline rollback), and 16 DBX MCP tools.",
+  "releaseNotes": "Rewrote the plugin sidecar backend from Go to Rust (ureq + rustls), cutting package size by ~70% while maintaining full compatibility with ServiceCenter v4, Kie v1, the workbench UI, and all 16 DBX MCP tools.",
   "localizations": {
     "zh-CN": {
       "name": "华为 LocalCSE",

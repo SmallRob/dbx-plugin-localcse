@@ -1,6 +1,6 @@
 [package]
 name = "dbx-plugin-localcse"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "MIT"
 description = "DBX plugin backend for Huawei LocalCSE (ServiceComb ServiceCenter v4 & Kie v1)"

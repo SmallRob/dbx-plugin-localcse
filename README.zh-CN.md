@@ -55,7 +55,7 @@ npx @dbx-app/plugin-cli package .
 
 ## 在 DBX 中安装与使用
 
-1. **安装插件**：在 DBX **插件中心 → 插件市场** 搜索安装；或本地开发时在 **插件中心 → 设置 → 第三方与开发者选项** 开启 **允许安装未签名开发包** 并选择 `dist/io.github.forthedreamhy.localcse-0.1.0-windows-x64.dbxp`。
+1. **安装插件**：在 DBX **插件中心 → 插件市场** 搜索安装；或本地开发时在 **插件中心 → 设置 → 第三方与开发者选项** 开启 **允许安装未签名开发包** 并选择本地构建的 `dist/*.dbxp`。
 2. **新建连接**：选择 **华为 LocalCSE（Huawei LocalCSE）**：
    - **主机地址（Host）**：例如 `127.0.0.1`
    - **端口（Port）**：`30103`（LocalCSE 控制台统一端口）
