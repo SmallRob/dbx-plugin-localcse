@@ -431,9 +431,37 @@ impl LocalCSEClient {
             return Err("serviceId is required".to_string());
         }
         let u = self.govern_url(&format!("/microservices/{}?options=all", encode_segment(id)));
-        let (_, resp): (HeaderMap, SingleServiceDetailResponse) =
+        let (_, mut resp): (HeaderMap, SingleServiceDetailResponse) =
             self.do_json("GET", &u, None)?;
+        // The govern/detail endpoint is served from ServiceCenter's cache and can
+        // briefly lag behind instance register/status/deregister calls. Prefer the
+        // strongly consistent registry instances endpoint so the detail pane and
+        // instance lists reflect changes immediately.
+        if let Ok(instances) = self.list_service_instances(id) {
+            resp.service.instances = instances;
+        }
         Ok(resp.service)
+    }
+
+    pub fn list_service_instances(
+        &self,
+        service_id: &str,
+    ) -> Result<Vec<MicroServiceInstance>, String> {
+        let id = service_id.trim();
+        if id.is_empty() {
+            return Err("serviceId is required".to_string());
+        }
+        let u = self.registry_url(&format!(
+            "/microservices/{}/instances",
+            encode_segment(id)
+        ));
+        #[derive(Default, Deserialize)]
+        struct InstancesResp {
+            #[serde(default, deserialize_with = "deserialize_null_default")]
+            instances: Vec<MicroServiceInstance>,
+        }
+        let (_, resp): (HeaderMap, InstancesResp) = self.do_json("GET", &u, None)?;
+        Ok(resp.instances)
     }
 
     pub fn get_service_schema(
@@ -590,10 +618,27 @@ impl LocalCSEClient {
     // --- Kie Config Center Methods ---
 
     pub fn list_configs(&self, filter: &ConfigFilter) -> Result<KieListResponse, String> {
-        let u = self.kie_url("/kv");
-        let (headers, resp): (HeaderMap, KieListResponse) = self.do_json("GET", &u, None)?;
-        let mut filtered: Vec<KieKV> = resp
-            .data
+        // Kie caps `limit` at 100 and defaults to a single page; walk all pages so
+        // deployments with more than one page of configs are fully visible.
+        const PAGE_SIZE: usize = 100;
+        const MAX_PAGES: usize = 1000;
+        let mut all_data: Vec<KieKV> = Vec::new();
+        let mut revision = String::new();
+        for page in 0..MAX_PAGES {
+            let offset = page * PAGE_SIZE;
+            let u = self.kie_url(&format!("/kv?limit={PAGE_SIZE}&offset={offset}"));
+            let (headers, resp): (HeaderMap, KieListResponse) = self.do_json("GET", &u, None)?;
+            if revision.is_empty() {
+                revision = header_str(&headers, "x-kie-revision");
+            }
+            let page_len = resp.data.len();
+            let total = resp.total.max(page_len);
+            all_data.extend(resp.data);
+            if page_len == 0 || all_data.len() >= total || page_len < PAGE_SIZE {
+                break;
+            }
+        }
+        let mut filtered: Vec<KieKV> = all_data
             .into_iter()
             .filter(|item| matches_config_filter(item, filter))
             .collect();
@@ -605,7 +650,7 @@ impl LocalCSEClient {
         let total = filtered.len();
         Ok(KieListResponse {
             total,
-            revision: header_str(&headers, "x-kie-revision"),
+            revision,
             data: filtered,
         })
     }
@@ -729,11 +774,16 @@ impl LocalCSEClient {
             .ok_or_else(|| {
                 format!("revision {target_revision} not found for config {kv_id}")
             })?;
+        let status = if target.status.is_empty() {
+            None
+        } else {
+            Some(target.status.clone())
+        };
         self.update_config(
             kv_id,
             UpdateConfigRequest {
                 value: Some(target.value.clone()),
-                status: None,
+                status,
             },
         )
     }

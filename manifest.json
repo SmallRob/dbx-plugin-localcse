@@ -3,7 +3,7 @@
   "manifest_version": 1,
   "id": "io.github.forthedreamhy.localcse",
   "name": "Huawei LocalCSE",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "forthedreamhy",
   "description": "Connect to Huawei LocalCSE (ServiceComb ServiceCenter & Kie) to manage microservices, instances, schemas, and configurations with DBX MCP support.",
   "source": "https://github.com/forthedreamhy/dbx-plugin-localcse",

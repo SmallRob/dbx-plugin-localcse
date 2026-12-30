@@ -346,11 +346,34 @@ function hideErrorBanner() {
   $("#conn-dot").className = "status-dot dot-ok";
 }
 
+async function reopenSession() {
+  // Workbench tabs can outlive the sidecar process (DBX restart, plugin reload,
+  // or the same connection opened in multiple tabs). Ask the host to rebuild the
+  // sidecar session before issuing backend calls.
+  if (!state.connectionId || typeof window.dbxPlugin?.request !== "function") return;
+  try {
+    await window.dbxPlugin.request("host.reopenConnection", { connectionId: state.connectionId });
+  } catch {
+    // Some hosts establish the session themselves; the invoke call will surface
+    // the real error if the session is still missing.
+  }
+}
+
 async function rpc(method, params = {}) {
   if (!state.connectionId) {
     throw new Error("No active LocalCSE connection");
   }
-  return window.dbxPlugin.invoke(method, { connectionId: state.connectionId, ...params });
+  const invoke = () => window.dbxPlugin.invoke(method, { connectionId: state.connectionId, ...params });
+  try {
+    return await invoke();
+  } catch (err) {
+    const msg = err?.message || String(err || "");
+    if (/not active|not established|no active|connection.*missing/i.test(msg)) {
+      await reopenSession();
+      return await invoke();
+    }
+    throw err;
+  }
 }
 
 function applyLocale() {
@@ -2172,10 +2195,11 @@ async function init() {
     }
   }
 
-  const handleContext = (ctx) => {
+  const handleContext = async (ctx) => {
     const nextConnId = ctx?.connectionId || ctx?.id || "";
     if (nextConnId && nextConnId !== state.connectionId) {
       state.connectionId = nextConnId;
+      await reopenSession();
       refreshAll(false);
     }
   };
